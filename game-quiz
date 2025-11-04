@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Game Quiz — Ayo Siswa & Scouting Challenge</title>
+<style>
+  :root{
+    --bg:#f8fdff; --card:#ffffff; --accent:#00b8a9; --accent2:#ffd166; --muted:#6b7280;
+    --shadow: 0 8px 28px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,#e6f9f7 0%, #f7fcff 100%);display:flex;align-items:center;justify-content:center;padding:18px;color:#042a2a}
+  .wrap{width:100%;max-width:980px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#042a2a;font-weight:800;font-size:22px;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:20px}
+  p.lead{margin:0;color:var(--muted)}
+  .card{background:var(--card);padding:18px;border-radius:14px;box-shadow:var(--shadow)}
+  .intro{display:flex;gap:18px;align-items:center;justify-content:space-between}
+  .intro-left{max-width:68%}
+  .btn{background:linear-gradient(90deg,var(--accent),#60a5fa);color:#042a2a;padding:12px 16px;border-radius:12px;border:none;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(6,95,84,.12)}
+  .small{font-size:13px;color:var(--muted)}
+  .stage{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:16px}
+  @media(max-width:900px){.stage{grid-template-columns:1fr} .side{order:2}}
+  .question{padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.01));min-height:320px}
+  .qtop{display:flex;justify-content:space-between;align-items:center}
+  .qtext{font-size:18px;margin-top:12px}
+  .choices{display:grid;gap:10px;margin-top:16px}
+  .choice{padding:12px;border-radius:10px;background:#fbffff;border:1px solid rgba(4,42,42,.04);cursor:pointer;transition:transform .12s, box-shadow .12s}
+  .choice:hover{transform:translateY(-3px)}
+  .choice.correct{background:linear-gradient(90deg,#dffaf0,#e6fff7);border-color:rgba(0,184,169,.25);box-shadow:0 6px 18px rgba(0,184,169,.08)}
+  .choice.wrong{background:linear-gradient(90deg,#fff0f2,#fff7f9);border-color:rgba(255,80,100,.18);box-shadow:0 6px 18px rgba(255,80,100,.06)}
+  .hud{display:flex;gap:8px;align-items:center}
+  .pill{background:#fbffff;padding:8px 10px;border-radius:999px;border:1px solid rgba(4,42,42,.04);font-weight:700}
+  .side{padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.4));min-height:320px}
+  .muted{color:var(--muted)}
+  #confetti{position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:50}
+  .result{padding:18px;text-align:center}
+  footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .logo-small{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),#ffd7a6);display:flex;align-items:center;justify-content:center;color:#042a2a;font-weight:800}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">GQ</div>
+      <div>
+        <h1>Game Quiz — Ayo Siswa & Scouting Challenge</h1>
+        <p class="lead">Disusun oleh: <strong>Kamaludin</strong> · 20 soal · 30 detik / soal · Suara Bahasa Indonesia</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <!-- Intro screen -->
+      <div id="introScreen">
+        <div class="intro">
+          <div class="intro-left">
+            <h2 style="margin:0">Selamat Datang!</h2>
+            <p class="small">Siap uji pengetahuanmu tentang materi Ayo Siswa & Scouting? Game ini dibuat seru, dengan musik, suara narasi, timer 30 detik per soal, dan confetti saat kamu menjawab benar.</p>
+            <div style="height:12px"></div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button class="btn" id="startBtn">▶️ Mulai Main</button>
+              <button class="btn" id="howBtn" style="background:linear-gradient(90deg,var(--accent2),#ffd166)">Cara Main</button>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="logo-small">Q</div>
+            <div style="height:8px"></div>
+            <div class="small muted">Tema: Cerah Modern · Gaya: Seru & komunikatif</div>
+          </div>
+        </div>
+
+        <div id="howModal" style="display:none;margin-top:12px;padding:12px;border-radius:10px;background:#fbffff;border:1px solid rgba(4,42,42,.04)">
+          <strong>Cara Main</strong>
+          <ul class="small muted">
+            <li>Pilih jawaban yang menurutmu benar dalam waktu 30 detik.</li>
+            <li>Jawaban benar mendapat +10 poin. Salah 0 poin.</li>
+            <li>Skor akhir ditampilkan di papan skor.</li>
+            <li>Gunakan tombol di panel kanan untuk mengulang atau acak soal.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Game area -->
+      <div id="gameArea" style="display:none;margin-top:12px">
+        <div class="stage">
+          <main class="question card" id="mainCard">
+            <div class="qtop">
+              <div>
+                <div class="small muted" id="qnum">Soal 1 / 20</div>
+                <div class="qtext" id="qtext">Memuat soal...</div>
+                <div class="muted small" id="timer">30s</div>
+                <div style="height:8px"></div>
+                <div style="height:8px;background:rgba(0,0,0,.03);border-radius:999px;overflow:hidden">
+                  <div id="prog" style="height:8px;background:linear-gradient(90deg,var(--accent),#60a5fa);width:0%"></div>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div class="hud">
+                  <div class="pill">Skor: <span id="score">0</span></div>
+                  <div class="pill">Waktu: <span id="timeLeft">30</span>s</div>
+                </div>
+                <div class="small muted" style="margin-top:8px">Mode: Klasik · 30s / soal</div>
+              </div>
+            </div>
+
+            <div id="media" style="margin-top:12px"></div>
+
+            <div class="choices" id="choices"></div>
+
+            <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+              <button class="btn" id="nextBtn" style="display:none">Lanjut</button>
+              <div class="small muted" id="feedback"></div>
+            </div>
+          </main>
+
+          <aside class="side card">
+            <div style="text-align:center;margin-bottom:12px">
+              <div style="font-weight:800">Panel</div>
+              <div class="small muted">Kontrol & Info</div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <button class="btn" id="restart">Mulai Ulang</button>
+              <button class="btn" id="shuffle">Acak Soal</button>
+            </div>
+
+            <div style="margin-top:10px">
+              <div class="small muted">Audio</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn" id="toggleMusic">Matikan Musik</button>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="small muted">Informasi</div>
+              <div style="margin-top:6px" class="small muted">
+                <div>Soal: <strong id="totalQ">20</strong></div>
+                <div>Tempo: 30 detik per soal</div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;text-align:center">
+              <div class="small muted">Disusun oleh</div>
+              <div style="font-weight:800">Kamaludin</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="resultArea" style="display:none;margin-top:12px" class="card result">
+        <h2 id="resultTitle">Hasil Quiz</h2>
+        <div style="margin-top:8px" class="small muted">Skor Kamu</div>
+        <div style="font-size:28px;font-weight:800;margin-top:6px" id="finalScore">0</div>
+        <div style="margin-top:10px" class="muted small" id="remark">Kamu hebat! Lanjutkan semangat belajar!</div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:center">
+          <button class="btn" id="playAgain">Main Lagi</button>
+          <button class="btn" id="downloadBtn" style="background:linear-gradient(90deg,#ffd166,#ffb86b)">Unduh Soal (JSON)</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="confetti"></div>
+    <footer>© Game Quiz — Ayo Siswa & Scouting · Disusun oleh Kamaludin</footer>
+  </div>
+
+<script>
+/* ===========================
+   QUESTIONS — 20 TOTAL (10 per file)
+   GAYA: santai, komunikatif
+   Format: {q, choices:[], a:index, media:null}
+   =========================== */
+const questions = [
+  // From AYO SISWA (10)
+  { q: "Kartu Siswa 'Ayo Siswa' disebut juga Kartu Sakti. Salah satu fungsi utamanya adalah...", 
+    choices: ["Menjadi identitas resmi siswa","Pengganti seragam sekolah","Sebagai alat transaksi keuangan","Untuk mengganti ijazah"], a:0 },
+  { q: "Transformasi digital di pendidikan artinya...", 
+    choices: ["Tetap seperti dulu saja","Menggunakan teknologi untuk mendukung proses belajar","Menghapus semua guru","Menutup sekolah tradisional"], a:1 },
+  { q: "Manfaat Kartu Siswa digital adalah...", 
+    choices: ["Harus datang ke sekolah lebih sering","Akses materi & tugas lebih mudah","Membuat pelajaran jadi lebih sulit","Menghilangkan tugas rumah"], a:1 },
+  { q: "Salah satu keuntungan platform pembelajaran online adalah...", 
+    choices: ["Hanya untuk guru saja","Memudahkan kolaborasi dan akses materi","Tidak bisa diakses dari rumah","Membuat belajar jadi gratis selamanya"], a:1 },
+  { q: "Kartu identitas siswa penting karena...", 
+    choices: ["Menentukan hadiah tahunan","Menunjukkan seorang terdaftar di sekolah","Membatasi akses internet","Untuk mengganti rapor"], a:1 },
+  { q: "Revitalisasi dalam konteks pendidikan berarti...", 
+    choices: ["Menghilangkan budaya lama","Menghidupkan kembali dengan penyesuaian zaman","Menutup sekolah lama","Memaksa pelajar pindah"], a:1 },
+  { q: "Salah satu tantangan digitalisasi pendidikan adalah...", 
+    choices: ["Terlalu banyak kertas","Kesenjangan akses internet antar siswa","Hilangnya mata pelajaran IPA","Guru jadi berlibur terus"], a:1 },
+  { q: "Aktivasi kegiatan belajar mengarah ke...", 
+    choices: ["Mengurangi kegiatan ekstrakurikuler","Mendorong kegiatan yang lebih aktif & kreatif","Menjadikan sekolah sebagai kantor","Menghapus ujian"], a:1 },
+  { q: "Untuk memudahkan siswa, guru biasanya menggunakan...", 
+    choices: ["Platform online atau aplikasi khusus","Hanya papan tulis","SMS manual tiap hari","Mesin faks"], a:0 },
+  { q: "Tujuan utama dari 'Ayo Siswa' dan kartu digital adalah...", 
+    choices: ["Membuat siswa sibuk belanja","Memajukan pembelajaran berbasis digital","Mengganti buku jadi tidak penting","Menutup sekolah saat libur panjang"], a:1 },
+
+  // From SCOUTING (10)
+  { q: "Revitalisasi Gerakan Pramuka bertujuan untuk...", 
+    choices: ["Menghilangkan tradisi pramuka","Menyegarkan gerakan agar relevan dengan zaman","Mengganti pramuka dengan olahraga lain","Menjadikan pramuka eksklusif"], a:1 },
+  { q: "Aktivasi kegiatan pramuka lewat platform digital dapat membantu...", 
+    choices: ["Membuat kegiatan jadi lebih membosankan","Menjangkau generasi muda & menambah daya tarik","Menghapus kegiatan outdoor","Mengganti pakaian pramuka"], a:1 },
+  { q: "Salah satu tantangan pramuka di era digital adalah...", 
+    choices: ["Kurangnya ide game","Kegiatan terasa monoton bagi generasi muda","Terlalu banyak tenda","Terlalu banyak kue di acara"], a:1 },
+  { q: "Peluang digitalisasi untuk pramuka antara lain...", 
+    choices: ["Menjauhkan anggota","Meningkatkan efisiensi & jangkauan kegiatan","Menghapus nilai-nilai pramuka","Menjadikan semua kegiatan virtual"], a:1 },
+  { q: "Aktivasi kegiatan kepanduan bertujuan untuk...", 
+    choices: ["Mengurangi skill anggota","Menggerakkan dan membuat kegiatan lebih aktif & kreatif","Membatasi kegiatan hanya pada markas","Hanya untuk anak kecil"], a:1 },
+  { q: "Format penomoran Kartu Tanda Anggota (KTA) merujuk pada aturan tahun...", 
+    choices: ["2020","2022","2024","2018"], a:2 },
+  { q: "Jenis kegiatan pramuka untuk anggota dewasa biasanya meliputi...", 
+    choices: ["Pelatihan, kepemimpinan, pengabdian masyarakat","Bermain video game saja","Hanya upacara rutin","Belajar tanpa praktik"], a:0 },
+  { q: "Nilai penting dalam pramuka misalnya...", 
+    choices: ["Kemandirian dan kerja sama","Berlomba tanpa aturan","Hanya menjadi penonton","Menghindari tanggung jawab"], a:0 },
+  { q: "Bagaimana pramuka bisa menarik generasi muda? Dengan...", 
+    choices: ["Memakai jargon kuno tanpa perubahan","Mengadaptasi kegiatan ke format kreatif & digital","Membatasi kegiatan ke orang tua saja","Membuat kegiatan terlalu berat"], a:1 },
+  { q: "Salah satu tujuan revitalisasi adalah menjaga jati diri sekaligus...", 
+    choices: ["Menghapus tradisi lama","Menyesuaikan dengan perkembangan zaman","Menutup semua kegiatan lama","Menggantikan pemimpin lama"], a:1 }
+];
+
+// Shuffle helper
+function shuffleArray(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// Game state
+let qlist = shuffleArray(questions.slice()); // random initial order
+const TOTAL = qlist.length;
+let idx = 0, score = 0, timeLeft = 30, timerInterval=null, musicOn=true;
+const pointsPerCorrect = 10;
+
+// UI refs
+const intro = document.getElementById('introScreen');
+const howModal = document.getElementById('howModal');
+const startBtn = document.getElementById('startBtn');
+const howBtn = document.getElementById('howBtn');
+const gameArea = document.getElementById('gameArea');
+const qnumEl = document.getElementById('qnum');
+const qtextEl = document.getElementById('qtext');
+const choicesEl = document.getElementById('choices');
+const scoreEl = document.getElementById('score');
+const timeLeftEl = document.getElementById('timeLeft');
+const timerBar = document.getElementById('prog');
+const feedbackEl = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const restartBtn = document.getElementById('restart');
+const shuffleBtn = document.getElementById('shuffle');
+const resultArea = document.getElementById('resultArea');
+const resultTitle = document.getElementById('resultTitle');
+const finalScoreEl = document.getElementById('finalScore');
+const remarkEl = document.getElementById('remark');
+const playAgainBtn = document.getElementById('playAgain');
+const totalQEl = document.getElementById('totalQ');
+const toggleMusicBtn = document.getElementById('toggleMusic');
+const downloadBtn = document.getElementById('downloadBtn');
+const confettiRoot = document.getElementById('confetti');
+
+totalQEl.textContent = TOTAL;
+
+// Speech helper (Indonesian)
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'id-ID';
+    // prefer local Indonesian voice if available
+    const voices = window.speechSynthesis.getVoices();
+    if(voices && voices.length){
+      const v = voices.find(x=>/indonesia|bahasa|id-/i.test(x.lang)) || voices.find(x=>x.lang.startsWith('id')) || voices[0];
+      if(v) u.voice = v;
+    }
+    u.rate = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){ console.log('TTS error',e); }
+}
+
+// Simple click beep using WebAudio
+const audioCtx = (window.AudioContext||window.webkitAudioContext) ? new (window.AudioContext||window.webkitAudioContext)() : null;
+function clickBeep(){
+  if(!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type='sine'; o.frequency.value = 560;
+  g.gain.value = 0.12;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + 0.06);
+}
+
+// Simple intro / background music via WebAudio (pattern loop)
+let musicNode = null, musicOnFlag = true;
+function startMusic(){
+  if(!audioCtx || musicNode) return;
+  musicNode = audioCtx.createGain();
+  musicNode.gain.value = 0.045;
+  musicNode.connect(audioCtx.destination);
+  // create a simple rhythmic pulse with two oscillators
+  const osc1 = audioCtx.createOscillator();
+  osc1.type='sawtooth'; osc1.frequency.value = 220;
+  const osc2 = audioCtx.createOscillator();
+  osc2.type='sine'; osc2.frequency.value = 440;
+  const g1 = audioCtx.createGain(); g1.gain.value = 0.0;
+  const g2 = audioCtx.createGain(); g2.gain.value = 0.0;
+  osc1.connect(g1); osc2.connect(g2);
+  g1.connect(musicNode); g2.connect(musicNode);
+  osc1.start(); osc2.start();
+  // schedule pattern
+  let t0 = audioCtx.currentTime;
+  function schedule(){
+    if(!musicNode) return;
+    let t = audioCtx.currentTime;
+    // simple repeating pattern
+    const beatDur = 0.4;
+    g1.gain.cancelScheduledValues(0); g2.gain.cancelScheduledValues(0);
+    for(let i=0;i<8;i++){
+      const s = t + i*beatDur;
+      g1.gain.setValueAtTime(0.002, s);
+      g1.gain.linearRampToValueAtTime(0.06, s+0.08);
+      g1.gain.linearRampToValueAtTime(0.002, s+beatDur);
+      g2.gain.setValueAtTime(0.001, s+0.2);
+      g2.gain.linearRampToValueAtTime(0.03, s+0.28);
+      g2.gain.linearRampToValueAtTime(0.001, s+beatDur);
+    }
+    // repeat scheduler
+    musicNode._timeout = setTimeout(schedule, 3200);
+  }
+  musicNode._stop = ()=>{ osc1.stop(); osc2.stop(); if(musicNode._timeout) clearTimeout(musicNode._timeout); musicNode=null; };
+  schedule();
+}
+
+function stopMusic(){
+  if(musicNode){
+    if(musicNode._stop) musicNode._stop();
+    musicNode = null;
+  }
+}
+
+// Confetti (simple)
+function spawnConfetti(){
+  const root = confettiRoot;
+  for(let i=0;i<30;i++){
+    const el = document.createElement('div');
+    el.style.position='absolute';
+    el.style.left = (10 + Math.random()*80) + '%';
+    el.style.top = '-5%';
+    el.style.width = '10px';
+    el.style.height = '14px';
+    el.style.background = ['#00b8a9','#60a5fa','#ffd166','#ff8fab'][Math.floor(Math.random()*4)];
+    el.style.opacity = '0.95';
+    el.style.borderRadius = '2px';
+    el.style.transform = 'rotate('+Math.random()*360+'deg)';
+    el.style.transition = 'transform 1.4s linear, top 1.4s cubic-bezier(.2,.9,.2,1), opacity 1.4s';
+    root.appendChild(el);
+    requestAnimationFrame(()=>{ el.style.top = (60 + Math.random()*30) + '%'; el.style.opacity = 0; el.style.transform = 'translateY(0) rotate('+ (Math.random()*360) +'deg)'; });
+    setTimeout(()=>el.remove(),1500);
+  }
+}
+
+// Render question
+function renderQuestion(){
+  clearInterval(timerInterval);
+  if(idx >= qlist.length){ showResult(); return; }
+  const item = qlist[idx];
+  qnumEl.textContent = `Soal ${idx+1} / ${TOTAL}`;
+  qtextEl.textContent = item.q;
+  choicesEl.innerHTML = '';
+  item.choices.forEach((c,i)=>{
+    const d = document.createElement('div');
+    d.className='choice';
+    d.tabIndex = 0;
+    d.textContent = `${String.fromCharCode(65+i)}. ${c}`;
+    d.onclick = ()=> selectChoice(i,d);
+    d.onkeypress = (e)=>{ if(e.key==='Enter') selectChoice(i,d); };
+    choicesEl.appendChild(d);
+  });
+  // reset UI
+  feedbackEl.textContent = '';
+  nextBtn.style.display = 'none';
+  // timer
+  timeLeft = 30; updateTimerUI();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft<=0){ clearInterval(timerInterval); timeOut(); }
+  },1000);
+  // progress
+  const pct = Math.round((idx/TOTAL)*100);
+  timerBar.style.width = pct+'%';
+}
+
+// Update timer UI
+function updateTimerUI(){
+  timeLeftEl.textContent = timeLeft;
+}
+
+// On choice select
+function selectChoice(i,el){
+  // disable further clicks
+  const all = Array.from(document.querySelectorAll('.choice'));
+  all.forEach(x=>x.style.pointerEvents='none');
+  const item = qlist[idx];
+  const correct = item.a;
+  clearInterval(timerInterval);
+  clickBeep();
+  if(i === correct){
+    el.classList.add('correct');
+    score += pointsPerCorrect;
+    scoreEl.textContent = score;
+    feedbackEl.textContent = '🎉 Benar sekali! +10';
+    speak('Benar sekali!');
+    spawnConfetti();
+  } else {
+    el.classList.add('wrong');
+    // highlight correct
+    all[correct].classList.add('correct');
+    feedbackEl.textContent = '❌ Salah, coba lagi ya!';
+    speak('Salah, coba lagi ya!');
+  }
+  nextBtn.style.display = 'inline-block';
+}
+
+// Timeout
+function timeOut(){
+  const all = Array.from(document.querySelectorAll('.choice'));
+  const item = qlist[idx];
+  all.forEach(x=>x.style.pointerEvents='none');
+  all[item.a].classList.add('correct');
+  feedbackEl.textContent = '⏱ Waktu habis!';
+  speak('Waktu habis!');
+  nextBtn.style.display = 'inline-block';
+}
+
+// Next question
+nextBtn.addEventListener('click',()=>{
+  idx++;
+  renderQuestion();
+});
+
+// Restart
+restartBtn.addEventListener('click',()=>{
+  resetGame();
+});
+
+// Shuffle
+shuffleBtn.addEventListener('click',()=>{
+  qlist = shuffleArray(questions.slice());
+  resetGame();
+});
+
+// Toggle music
+toggleMusicBtn.addEventListener('click',()=>{
+  musicOn = !musicOn;
+  musicOnFlag = musicOn;
+  if(musicOn){ startMusic(); toggleMusicBtn.textContent='Matikan Musik'; }
+  else { stopMusic(); toggleMusicBtn.textContent='Nyalakan Musik'; }
+});
+
+// Download JSON of questions
+downloadBtn.addEventListener('click',()=>{
+  const a = document.createElement('a');
+  const blob = new Blob([JSON.stringify(questions,null,2)], {type:'application/json'});
+  a.href = URL.createObjectURL(blob);
+  a.download = 'questions.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+// Play again
+playAgainBtn.addEventListener('click',()=>{
+  qlist = shuffleArray(questions.slice());
+  resetGame();
+});
+
+// Show result
+function showResult(){
+  gameArea.style.display = 'none';
+  resultArea.style.display = 'block';
+  finalScoreEl.textContent = score;
+  const maxScore = TOTAL * pointsPerCorrect;
+  const pct = Math.round((score / maxScore) * 100);
+  if(pct >= 80) remarkEl.textContent = 'Keren! Kamu mendapatkan nilai sangat baik. Teruskan semangat belajarmu!';
+  else if(pct >= 50) remarkEl.textContent = 'Bagus! Masih bisa lebih baik — ayo coba lagi!';
+  else remarkEl.textContent = 'Ayo coba lagi — latihan membuat sempurna!';
+  // speak final remark
+  speak('Selesai. Skor kamu ' + score + ' poin. ' + remarkEl.textContent);
+  // optional: show confetti
+  spawnConfetti();
+}
+
+// Reset game state and start
+function resetGame(){
+  idx = 0; score = 0; scoreEl.textContent = score; resultArea.style.display='none'; gameArea.style.display='block';
+  qlist = shuffleArray(questions.slice());
+  renderQuestion();
+}
+
+// Start button
+startBtn.addEventListener('click',()=>{
+  clickBeep();
+  // start music if allowed
+  if(musicOnFlag) startMusic();
+  intro.style.display='none';
+  gameArea.style.display='block';
+  qlist = shuffleArray(questions.slice());
+  idx = 0; score = 0; scoreEl.textContent = score;
+  renderQuestion();
+  // intro narration
+  speak('Selamat datang di Game Quiz Ayo Siswa dan Scouting Challenge. Disusun oleh Kamaludin. Selamat bermain!');
+});
+
+// How modal
+howBtn.addEventListener('click',()=>{
+  howModal.style.display = howModal.style.display === 'none' ? 'block' : 'none';
+});
+
+/* initial voices may be loaded async — warm-up call */
+window.speechSynthesis.onvoiceschanged = ()=>{ /* noop */ };
+
+// Prevent accidental selection
+document.addEventListener('selectstart', e=>{ if(document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('choice')) e.preventDefault(); });
+
+/* Accessibility: allow keyboard next on Enter */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' && nextBtn.style.display === 'inline-block') nextBtn.click();
+});
+
+/* Start with intro visible */
+intro.style.display='block';
+gameArea.style.display='none';
+resultArea.style.display='none';
+</script>
+</body>
+</html>
